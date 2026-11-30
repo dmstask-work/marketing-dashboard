@@ -499,7 +499,7 @@ export function computeBusinessPerformanceAnalytics(
 }
 
 function computeRealBusinessPerformanceAnalytics(dataset, selectedMonth = 9, targetConfig) {
-  const { financeRows, closingRows = [], targets } = dataset;
+  const { financeRows, financeOldRows = [], targets } = dataset;
 
   const customTargetAll = Number(targetConfig.targetBulananAll) || 320000000;
   const customTargetTA = Number(targetConfig.targetTA) || 180000000;
@@ -610,23 +610,26 @@ function computeRealBusinessPerformanceAnalytics(dataset, selectedMonth = 9, tar
     m.avgKK = avgKK;
   });
 
-  // YTD 2025 comparison (from closing sheet 2025 or calibrated baseline)
-  const closing2025YTD = closingRows
-    .filter((c) => c.paymentYear === 2025 && c.paymentMonth <= selectedMonth)
-    .reduce((s, c) => s + c.totalBayar, 0);
+  // YTD 2025 comparison (from finance_old sheet 2025) vs YTD 2026 (from finance sheet 2026)
+  const financeOld2025YTD = financeOldRows
+    .filter((r) => r.year === 2025 && r.month <= selectedMonth)
+    .reduce((s, r) => s + r.nominal, 0);
 
-  const ytd2025 = closing2025YTD > 1000000000 ? closing2025YTD : targets.ytd2025JanSep;
+  const ytd2025 = financeOld2025YTD > 0 ? financeOld2025YTD : targets.ytd2025JanSep;
   const ytd2026 = sopPeriodSum;
   const ytdGrowthPct = computeGrowthPct(ytd2026, ytd2025);
   const ytdGapNominal = ytd2026 - ytd2025;
 
-  // Multi-year annual series directly from closing sheet (Total Bayar & Waktu Input)
+  // Multi-year annual series: 2022 - 2025 from finance_old sheet, and 2026 from finance sheet
   const yearRevenueMap = new Map();
-  closingRows.forEach((c) => {
-    const yr = c.inputYear || c.paymentYear;
-    if (!yr) return;
-    yearRevenueMap.set(yr, (yearRevenueMap.get(yr) || 0) + c.totalBayar);
+  financeOldRows.forEach((r) => {
+    if (r.year >= 2022 && r.year <= 2025) {
+      yearRevenueMap.set(r.year, (yearRevenueMap.get(r.year) || 0) + r.nominal);
+    }
   });
+  if (sopYtdActual > 0) {
+    yearRevenueMap.set(2026, sopYtdActual);
+  }
 
   const multiYearAnnual =
     yearRevenueMap.size > 0

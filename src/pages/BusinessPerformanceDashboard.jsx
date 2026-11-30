@@ -160,7 +160,10 @@ export default function BusinessPerformanceDashboard({
                   tick={{ fontSize: 11, fill: '#74838F' }}
                 />
                 <Tooltip
-                  formatter={(v) => [`Rp ${formatNumber(v)} Juta`, 'Revenue']}
+                  formatter={(v, _name, item) => [
+                    formatIDR(item?.payload?.revenue ?? v * 1_000_000),
+                    'Revenue',
+                  ]}
                   contentStyle={{ borderRadius: '6px', border: '1px solid #E2E8F0', fontSize: '12px' }}
                 />
                 <Line

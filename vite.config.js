@@ -51,6 +51,7 @@ function getEnvAndTokenConfig() {
   const closingSheet = process.env.WORKSHEET_NAME || envVars.WORKSHEET_NAME || 'closing';
   const leadsSheet = process.env.LEADS_RAW_WORKSHEET || envVars.LEADS_RAW_WORKSHEET || 'leads';
   const financeSheet = process.env.FINANCE_SHEET || envVars.FINANCE_SHEET || 'finance';
+  const financeOldSheet = process.env.FINANCE_OLD_SHEET || envVars.FINANCE_OLD_SHEET || 'finance_old';
   const saPath = process.env.SERVICE_ACCOUNT_JSON_PATH || envVars.SERVICE_ACCOUNT_JSON_PATH || 'service_account.json';
   const saB64 = process.env.SERVICE_ACCOUNT_JSON_B64 || envVars.SERVICE_ACCOUNT_JSON_B64;
 
@@ -66,7 +67,7 @@ function getEnvAndTokenConfig() {
     sa = JSON.parse(fs.readFileSync(fullSaPath, 'utf8'));
   }
 
-  return { spreadsheetId, closingSheet, leadsSheet, financeSheet, sa };
+  return { spreadsheetId, closingSheet, leadsSheet, financeSheet, financeOldSheet, sa };
 }
 
 async function saveGoogleSheetsTargetConfig(newTargetConfig) {
@@ -117,7 +118,7 @@ async function fetchGoogleSheetsData(forceRefresh = false) {
     return cachedResponse;
   }
 
-  const { spreadsheetId, closingSheet, leadsSheet, financeSheet, sa } = getEnvAndTokenConfig();
+  const { spreadsheetId, closingSheet, leadsSheet, financeSheet, financeOldSheet, sa } = getEnvAndTokenConfig();
 
   const jwt = createServiceAccountJWT(sa);
   const tokenRes = await fetch(sa.token_uri || 'https://oauth2.googleapis.com/token', {
@@ -133,12 +134,13 @@ async function fetchGoogleSheetsData(forceRefresh = false) {
 
   const { access_token: token } = await tokenRes.json();
 
-  // BatchGet all 3 sheets + shared targetConfig cell (finance!Z1) in a single Google Sheets API request
+  // BatchGet all sheets + shared targetConfig cell (finance!Z1) in a single Google Sheets API request
   const ranges = [
     `${financeSheet}!A1:P50000`,
     `${closingSheet}!A1:T50000`,
     `${leadsSheet}!A1:M50000`,
     `${financeSheet}!Z1:Z1`,
+    `${financeOldSheet}!A1:K50000`,
   ]
     .map((r) => `ranges=${encodeURIComponent(r)}`)
     .join('&');
@@ -175,6 +177,7 @@ async function fetchGoogleSheetsData(forceRefresh = false) {
       finance: valueRanges[0]?.values || [],
       closing: valueRanges[1]?.values || [],
       leads: valueRanges[2]?.values || [],
+      financeOld: valueRanges[4]?.values || [],
     },
   };
   lastFetchedTime = Date.now();

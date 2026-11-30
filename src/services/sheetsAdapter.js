@@ -169,6 +169,7 @@ function transformRealSheetsToDataset(sheets, lastUpdated, savedTargetConfig = n
   const fallback = generateDummyDataset();
 
   const rawFinance = sheets.finance || [];
+  const rawFinanceOld = sheets.financeOld || [];
   const rawClosing = sheets.closing || [];
   const rawLeads = sheets.leads || [];
 
@@ -314,11 +315,34 @@ function transformRealSheetsToDataset(sheets, lastUpdated, savedTargetConfig = n
     });
   }
 
+  // 4. Parse Finance Old Sheet (2022 - 2025 historical revenue)
+  // Columns:
+  // 0: Produk | 1: Tanggal | 2: No | 3: Kode | 4: Nama | 5: Email/Produk
+  // 6: Paket | 7: NOMINAL | 8: Closing | 9: Status | 10: Jumlah sesi
+  const financeOldRows = [];
+  for (let i = 1; i < rawFinanceOld.length; i++) {
+    const r = rawFinanceOld[i];
+    if (!r || r.length === 0) continue;
+    const parsedDate = parseIndoOrSlashDate(r[1]);
+    if (!parsedDate) continue;
+    const nominal = parseIDRNumber(r[7]);
+    financeOldRows.push({
+      id: `FIN-OLD-${i}`,
+      date: parsedDate.dateStr,
+      year: parsedDate.year,
+      month: parsedDate.month,
+      day: parsedDate.day,
+      produk: String(r[0] || '').trim(),
+      nominal,
+    });
+  }
+
   return {
     mode: 'google_sheets',
     lastUpdated: lastUpdated || new Date().toISOString(),
     savedTargetConfig: savedTargetConfig || null,
     financeRows,
+    financeOldRows,
     closingRows,
     leadsRows,
     filterOptions: {

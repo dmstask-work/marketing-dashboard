@@ -104,6 +104,8 @@ export default async function handler(req, res) {
 
     const financeSheet =
       firstNonEmptyEnv('FINANCE_SHEET', 'FINANCE_SHEET_NAME') || 'finance';
+    const financeOldSheet =
+      firstNonEmptyEnv('FINANCE_OLD_SHEET', 'FINANCE_OLD_SHEET_NAME') || 'finance_old';
     const closingSheet =
       firstNonEmptyEnv('WORKSHEET_NAME', 'CLOSING_SHEET_NAME') || 'closing';
     const leadsSheet =
@@ -193,6 +195,7 @@ export default async function handler(req, res) {
       `${closingSheet}!A1:T50000`,
       `${leadsSheet}!A1:M50000`,
       `${financeSheet}!Z1:Z1`,
+      `${financeOldSheet}!A1:K50000`,
     ]
       .map((r) => `ranges=${encodeURIComponent(r)}`)
       .join('&');
@@ -229,6 +232,7 @@ export default async function handler(req, res) {
         finance: valueRanges[0]?.values || [],
         closing: valueRanges[1]?.values || [],
         leads: valueRanges[2]?.values || [],
+        financeOld: valueRanges[4]?.values || [],
       },
     };
     lastFetchedTime = Date.now();
