@@ -41,6 +41,9 @@ export default function BusinessPerformanceDashboard({
     ytdComparison,
     sopMetrics,
     taMetrics,
+    peMetrics,
+    gdcMetrics,
+    kkMetrics,
     monthlySopTaSeries,
     activeMonths,
     salesHorizontalStacked,
@@ -48,6 +51,9 @@ export default function BusinessPerformanceDashboard({
     clientRetentionTable,
     capacityMonthly,
   } = analytics;
+
+  // Flag untuk menyembunyikan sementara grafik Sesi Tersedia vs Terjual & tabel Retensi Klien tanpa menghapus kodenya
+  const SHOW_CAPACITY_AND_RETENTION = false;
 
   const ytdCompareBars = [
     {
@@ -80,6 +86,36 @@ export default function BusinessPerformanceDashboard({
   const taYtdBars = [
     { name: 'TA Revenue', value: taMetrics.ytdActual, fill: CLAY_THEME_COLORS.coral },
     { name: 'Target', value: taMetrics.ytdTarget, fill: CLAY_THEME_COLORS.green },
+  ];
+
+  const peMtdBars = [
+    { name: 'PE Revenue', value: peMetrics?.mtdActual || 0, fill: CLAY_THEME_COLORS.blue },
+    { name: 'Target PE', value: peMetrics?.mtdTarget || 0, fill: CLAY_THEME_COLORS.green },
+  ];
+
+  const peYtdBars = [
+    { name: 'PE Revenue', value: peMetrics?.ytdActual || 0, fill: CLAY_THEME_COLORS.coral },
+    { name: 'Target', value: peMetrics?.ytdTarget || 0, fill: CLAY_THEME_COLORS.green },
+  ];
+
+  const gdcMtdBars = [
+    { name: 'GDC Revenue', value: gdcMetrics?.mtdActual || 0, fill: CLAY_THEME_COLORS.blue },
+    { name: 'Target GDC', value: gdcMetrics?.mtdTarget || 0, fill: CLAY_THEME_COLORS.green },
+  ];
+
+  const gdcYtdBars = [
+    { name: 'GDC Revenue', value: gdcMetrics?.ytdActual || 0, fill: CLAY_THEME_COLORS.coral },
+    { name: 'Target', value: gdcMetrics?.ytdTarget || 0, fill: CLAY_THEME_COLORS.green },
+  ];
+
+  const kkMtdBars = [
+    { name: 'KK Revenue', value: kkMetrics?.mtdActual || 0, fill: CLAY_THEME_COLORS.blue },
+    { name: 'Target KK', value: kkMetrics?.mtdTarget || 0, fill: CLAY_THEME_COLORS.green },
+  ];
+
+  const kkYtdBars = [
+    { name: 'KK Revenue', value: kkMetrics?.ytdActual || 0, fill: CLAY_THEME_COLORS.coral },
+    { name: 'Target', value: kkMetrics?.ytdTarget || 0, fill: CLAY_THEME_COLORS.green },
   ];
 
   return (
@@ -387,9 +423,300 @@ export default function BusinessPerformanceDashboard({
         </div>
       </div>
 
+      {/* SECTION 3B: PERFORMANCE - PE SEGMENT */}
+      <div className="mb-section-heading">
+        <span>Performance - PE</span>
+      </div>
+
+      <div className="grid-kpi-3">
+        {/* MTD vs Target Bulanan (PE) */}
+        <div className="mb-card">
+          <div className="mb-card-top">
+            <div>
+              <div className="mb-card-title">MTD vs Target Bulanan ({selectedMonth}/2026) - PE</div>
+              <div className="mb-inline-legend">
+                <span>Aktual: {formatNumber(peMetrics?.mtdActual || 0)} ({formatPct(peMetrics?.mtdPct || 0, false, 1)})</span>
+              </div>
+            </div>
+            <span className="mb-dots">...</span>
+          </div>
+          <div style={{ width: '100%', height: 220 }}>
+            <ResponsiveContainer>
+              <BarChart data={peMtdBars} margin={{ top: 18, right: 12, left: 8, bottom: 4 }}>
+                <CartesianGrid vertical={false} stroke="#F1F5F9" />
+                <XAxis dataKey="name" axisLine={{ stroke: '#E2E8F0' }} tickLine={false} tick={{ fontSize: 11, fill: '#4C5773' }} />
+                <YAxis axisLine={false} tickLine={false} tickFormatter={(v) => formatIDR(v, true)} tick={{ fontSize: 10, fill: '#74838F' }} />
+                <Tooltip formatter={(v) => formatIDR(v)} contentStyle={{ borderRadius: '6px', border: '1px solid #E2E8F0', fontSize: '12px' }} />
+                <Bar dataKey="value" barSize={52}>
+                  {peMtdBars.map((e, i) => (
+                    <Cell key={i} fill={e.fill} />
+                  ))}
+                  <LabelList dataKey="value" position="top" formatter={(v) => formatIDR(v, true)} style={{ fontSize: 10, fontWeight: 700, fill: '#2E353B' }} />
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        {/* YTD vs Target Tahunan (PE) */}
+        <div className="mb-card">
+          <div className="mb-card-top">
+            <div>
+              <div className="mb-card-title">YTD vs Target Tahunan (s.d {selectedMonth}/2026) - PE</div>
+              <div className="mb-inline-legend">
+                <span>Aktual: {formatNumber(peMetrics?.ytdActual || 0)} ({formatPct(peMetrics?.ytdPct || 0, false, 1)})</span>
+              </div>
+            </div>
+            <span className="mb-dots">...</span>
+          </div>
+          <div style={{ width: '100%', height: 220 }}>
+            <ResponsiveContainer>
+              <BarChart data={peYtdBars} margin={{ top: 18, right: 12, left: 8, bottom: 4 }}>
+                <CartesianGrid vertical={false} stroke="#F1F5F9" />
+                <XAxis dataKey="name" axisLine={{ stroke: '#E2E8F0' }} tickLine={false} tick={{ fontSize: 11, fill: '#4C5773' }} />
+                <YAxis axisLine={false} tickLine={false} tickFormatter={(v) => formatIDR(v, true)} tick={{ fontSize: 10, fill: '#74838F' }} />
+                <Tooltip formatter={(v) => formatIDR(v)} contentStyle={{ borderRadius: '6px', border: '1px solid #E2E8F0', fontSize: '12px' }} />
+                <Bar dataKey="value" barSize={52}>
+                  {peYtdBars.map((e, i) => (
+                    <Cell key={i} fill={e.fill} />
+                  ))}
+                  <LabelList dataKey="value" position="top" formatter={(v) => formatIDR(v, true)} style={{ fontSize: 10, fontWeight: 700, fill: '#2E353B' }} />
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        {/* Tren Revenue PE */}
+        <div className="mb-card">
+          <div className="mb-card-top">
+            <div>
+              <div className="mb-card-title">Tren Revenue Bulanan - PE</div>
+              <div className="mb-inline-legend">
+                <span className="mb-legend-item">
+                  <span className="mb-legend-dot" style={{ background: CLAY_THEME_COLORS.blue }} />
+                  PE Revenue
+                </span>
+                <span className="mb-legend-item">
+                  <span className="mb-legend-dot" style={{ background: CLAY_THEME_COLORS.green }} />
+                  Average Bulanan ({formatIDR(peMetrics?.avgMonthly || 0, true)})
+                </span>
+              </div>
+            </div>
+            <span className="mb-dots">...</span>
+          </div>
+          <div style={{ width: '100%', height: 220 }}>
+            <ResponsiveContainer>
+              <ComposedChart data={monthlySopTaSeries} margin={{ top: 12, right: 12, left: 4, bottom: 4 }}>
+                <CartesianGrid vertical={false} stroke="#F1F5F9" />
+                <XAxis dataKey="monthLabel" axisLine={{ stroke: '#E2E8F0' }} tickLine={false} tick={{ fontSize: 10, fill: '#74838F' }} />
+                <YAxis axisLine={false} tickLine={false} tickFormatter={(v) => formatIDR(v, true)} tick={{ fontSize: 10, fill: '#74838F' }} />
+                <Tooltip formatter={(v) => formatIDR(v)} contentStyle={{ borderRadius: '6px', border: '1px solid #E2E8F0', fontSize: '12px' }} />
+                <Area type="monotone" dataKey="revPE" name="Revenue PE" stroke={CLAY_THEME_COLORS.blue} strokeWidth={2.2} fill="#EEF6FC" />
+                <Line type="monotone" dataKey="avgPE" name="Average Bulanan PE" stroke={CLAY_THEME_COLORS.green} strokeWidth={1.8} strokeDasharray="4 4" dot={false} />
+              </ComposedChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </div>
+
+      {/* SECTION 3C: PERFORMANCE - GDC SEGMENT */}
+      <div className="mb-section-heading">
+        <span>Performance - GDC</span>
+      </div>
+
+      <div className="grid-kpi-3">
+        {/* MTD vs Target Bulanan (GDC) */}
+        <div className="mb-card">
+          <div className="mb-card-top">
+            <div>
+              <div className="mb-card-title">MTD vs Target Bulanan ({selectedMonth}/2026) - GDC</div>
+              <div className="mb-inline-legend">
+                <span>Aktual: {formatNumber(gdcMetrics?.mtdActual || 0)} ({formatPct(gdcMetrics?.mtdPct || 0, false, 1)})</span>
+              </div>
+            </div>
+            <span className="mb-dots">...</span>
+          </div>
+          <div style={{ width: '100%', height: 220 }}>
+            <ResponsiveContainer>
+              <BarChart data={gdcMtdBars} margin={{ top: 18, right: 12, left: 8, bottom: 4 }}>
+                <CartesianGrid vertical={false} stroke="#F1F5F9" />
+                <XAxis dataKey="name" axisLine={{ stroke: '#E2E8F0' }} tickLine={false} tick={{ fontSize: 11, fill: '#4C5773' }} />
+                <YAxis axisLine={false} tickLine={false} tickFormatter={(v) => formatIDR(v, true)} tick={{ fontSize: 10, fill: '#74838F' }} />
+                <Tooltip formatter={(v) => formatIDR(v)} contentStyle={{ borderRadius: '6px', border: '1px solid #E2E8F0', fontSize: '12px' }} />
+                <Bar dataKey="value" barSize={52}>
+                  {gdcMtdBars.map((e, i) => (
+                    <Cell key={i} fill={e.fill} />
+                  ))}
+                  <LabelList dataKey="value" position="top" formatter={(v) => formatIDR(v, true)} style={{ fontSize: 10, fontWeight: 700, fill: '#2E353B' }} />
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        {/* YTD vs Target Tahunan (GDC) */}
+        <div className="mb-card">
+          <div className="mb-card-top">
+            <div>
+              <div className="mb-card-title">YTD vs Target Tahunan (s.d {selectedMonth}/2026) - GDC</div>
+              <div className="mb-inline-legend">
+                <span>Aktual: {formatNumber(gdcMetrics?.ytdActual || 0)} ({formatPct(gdcMetrics?.ytdPct || 0, false, 1)})</span>
+              </div>
+            </div>
+            <span className="mb-dots">...</span>
+          </div>
+          <div style={{ width: '100%', height: 220 }}>
+            <ResponsiveContainer>
+              <BarChart data={gdcYtdBars} margin={{ top: 18, right: 12, left: 8, bottom: 4 }}>
+                <CartesianGrid vertical={false} stroke="#F1F5F9" />
+                <XAxis dataKey="name" axisLine={{ stroke: '#E2E8F0' }} tickLine={false} tick={{ fontSize: 11, fill: '#4C5773' }} />
+                <YAxis axisLine={false} tickLine={false} tickFormatter={(v) => formatIDR(v, true)} tick={{ fontSize: 10, fill: '#74838F' }} />
+                <Tooltip formatter={(v) => formatIDR(v)} contentStyle={{ borderRadius: '6px', border: '1px solid #E2E8F0', fontSize: '12px' }} />
+                <Bar dataKey="value" barSize={52}>
+                  {gdcYtdBars.map((e, i) => (
+                    <Cell key={i} fill={e.fill} />
+                  ))}
+                  <LabelList dataKey="value" position="top" formatter={(v) => formatIDR(v, true)} style={{ fontSize: 10, fontWeight: 700, fill: '#2E353B' }} />
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        {/* Tren Revenue GDC */}
+        <div className="mb-card">
+          <div className="mb-card-top">
+            <div>
+              <div className="mb-card-title">Tren Revenue Bulanan - GDC</div>
+              <div className="mb-inline-legend">
+                <span className="mb-legend-item">
+                  <span className="mb-legend-dot" style={{ background: CLAY_THEME_COLORS.blue }} />
+                  GDC Revenue
+                </span>
+                <span className="mb-legend-item">
+                  <span className="mb-legend-dot" style={{ background: CLAY_THEME_COLORS.green }} />
+                  Average Bulanan ({formatIDR(gdcMetrics?.avgMonthly || 0, true)})
+                </span>
+              </div>
+            </div>
+            <span className="mb-dots">...</span>
+          </div>
+          <div style={{ width: '100%', height: 220 }}>
+            <ResponsiveContainer>
+              <ComposedChart data={monthlySopTaSeries} margin={{ top: 12, right: 12, left: 4, bottom: 4 }}>
+                <CartesianGrid vertical={false} stroke="#F1F5F9" />
+                <XAxis dataKey="monthLabel" axisLine={{ stroke: '#E2E8F0' }} tickLine={false} tick={{ fontSize: 10, fill: '#74838F' }} />
+                <YAxis axisLine={false} tickLine={false} tickFormatter={(v) => formatIDR(v, true)} tick={{ fontSize: 10, fill: '#74838F' }} />
+                <Tooltip formatter={(v) => formatIDR(v)} contentStyle={{ borderRadius: '6px', border: '1px solid #E2E8F0', fontSize: '12px' }} />
+                <Area type="monotone" dataKey="revGDC" name="Revenue GDC" stroke={CLAY_THEME_COLORS.blue} strokeWidth={2.2} fill="#EEF6FC" />
+                <Line type="monotone" dataKey="avgGDC" name="Average Bulanan GDC" stroke={CLAY_THEME_COLORS.green} strokeWidth={1.8} strokeDasharray="4 4" dot={false} />
+              </ComposedChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </div>
+
+      {/* SECTION 3D: PERFORMANCE - KK SEGMENT */}
+      <div className="mb-section-heading">
+        <span>Performance - KK</span>
+      </div>
+
+      <div className="grid-kpi-3">
+        {/* MTD vs Target Bulanan (KK) */}
+        <div className="mb-card">
+          <div className="mb-card-top">
+            <div>
+              <div className="mb-card-title">MTD vs Target Bulanan ({selectedMonth}/2026) - KK</div>
+              <div className="mb-inline-legend">
+                <span>Aktual: {formatNumber(kkMetrics?.mtdActual || 0)} ({formatPct(kkMetrics?.mtdPct || 0, false, 1)})</span>
+              </div>
+            </div>
+            <span className="mb-dots">...</span>
+          </div>
+          <div style={{ width: '100%', height: 220 }}>
+            <ResponsiveContainer>
+              <BarChart data={kkMtdBars} margin={{ top: 18, right: 12, left: 8, bottom: 4 }}>
+                <CartesianGrid vertical={false} stroke="#F1F5F9" />
+                <XAxis dataKey="name" axisLine={{ stroke: '#E2E8F0' }} tickLine={false} tick={{ fontSize: 11, fill: '#4C5773' }} />
+                <YAxis axisLine={false} tickLine={false} tickFormatter={(v) => formatIDR(v, true)} tick={{ fontSize: 10, fill: '#74838F' }} />
+                <Tooltip formatter={(v) => formatIDR(v)} contentStyle={{ borderRadius: '6px', border: '1px solid #E2E8F0', fontSize: '12px' }} />
+                <Bar dataKey="value" barSize={52}>
+                  {kkMtdBars.map((e, i) => (
+                    <Cell key={i} fill={e.fill} />
+                  ))}
+                  <LabelList dataKey="value" position="top" formatter={(v) => formatIDR(v, true)} style={{ fontSize: 10, fontWeight: 700, fill: '#2E353B' }} />
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        {/* YTD vs Target Tahunan (KK) */}
+        <div className="mb-card">
+          <div className="mb-card-top">
+            <div>
+              <div className="mb-card-title">YTD vs Target Tahunan (s.d {selectedMonth}/2026) - KK</div>
+              <div className="mb-inline-legend">
+                <span>Aktual: {formatNumber(kkMetrics?.ytdActual || 0)} ({formatPct(kkMetrics?.ytdPct || 0, false, 1)})</span>
+              </div>
+            </div>
+            <span className="mb-dots">...</span>
+          </div>
+          <div style={{ width: '100%', height: 220 }}>
+            <ResponsiveContainer>
+              <BarChart data={kkYtdBars} margin={{ top: 18, right: 12, left: 8, bottom: 4 }}>
+                <CartesianGrid vertical={false} stroke="#F1F5F9" />
+                <XAxis dataKey="name" axisLine={{ stroke: '#E2E8F0' }} tickLine={false} tick={{ fontSize: 11, fill: '#4C5773' }} />
+                <YAxis axisLine={false} tickLine={false} tickFormatter={(v) => formatIDR(v, true)} tick={{ fontSize: 10, fill: '#74838F' }} />
+                <Tooltip formatter={(v) => formatIDR(v)} contentStyle={{ borderRadius: '6px', border: '1px solid #E2E8F0', fontSize: '12px' }} />
+                <Bar dataKey="value" barSize={52}>
+                  {kkYtdBars.map((e, i) => (
+                    <Cell key={i} fill={e.fill} />
+                  ))}
+                  <LabelList dataKey="value" position="top" formatter={(v) => formatIDR(v, true)} style={{ fontSize: 10, fontWeight: 700, fill: '#2E353B' }} />
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        {/* Tren Revenue KK */}
+        <div className="mb-card">
+          <div className="mb-card-top">
+            <div>
+              <div className="mb-card-title">Tren Revenue Bulanan - KK</div>
+              <div className="mb-inline-legend">
+                <span className="mb-legend-item">
+                  <span className="mb-legend-dot" style={{ background: CLAY_THEME_COLORS.blue }} />
+                  KK Revenue
+                </span>
+                <span className="mb-legend-item">
+                  <span className="mb-legend-dot" style={{ background: CLAY_THEME_COLORS.green }} />
+                  Average Bulanan ({formatIDR(kkMetrics?.avgMonthly || 0, true)})
+                </span>
+              </div>
+            </div>
+            <span className="mb-dots">...</span>
+          </div>
+          <div style={{ width: '100%', height: 220 }}>
+            <ResponsiveContainer>
+              <ComposedChart data={monthlySopTaSeries} margin={{ top: 12, right: 12, left: 4, bottom: 4 }}>
+                <CartesianGrid vertical={false} stroke="#F1F5F9" />
+                <XAxis dataKey="monthLabel" axisLine={{ stroke: '#E2E8F0' }} tickLine={false} tick={{ fontSize: 10, fill: '#74838F' }} />
+                <YAxis axisLine={false} tickLine={false} tickFormatter={(v) => formatIDR(v, true)} tick={{ fontSize: 10, fill: '#74838F' }} />
+                <Tooltip formatter={(v) => formatIDR(v)} contentStyle={{ borderRadius: '6px', border: '1px solid #E2E8F0', fontSize: '12px' }} />
+                <Area type="monotone" dataKey="revKK" name="Revenue KK" stroke={CLAY_THEME_COLORS.blue} strokeWidth={2.2} fill="#EEF6FC" />
+                <Line type="monotone" dataKey="avgKK" name="Average Bulanan KK" stroke={CLAY_THEME_COLORS.green} strokeWidth={1.8} strokeDasharray="4 4" dot={false} />
+              </ComposedChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </div>
+
       {/* SECTION 4: KONTRIBUSI SALES YTD, RETENSI KLIEN & TARGET INDIVIDUAL SALES */}
       <div className="mb-section-heading">
-        <span>Kontribusi Revenue, Retensi Klien & Target Individual Sales</span>
+        <span>Kontribusi Revenue & Target Individual Sales</span>
       </div>
 
       {/* Side-by-side: Stacked Bar by Sales YTD & Sesi Tersedia vs Terjual + Conversion Rate */}
@@ -484,132 +811,95 @@ export default function BusinessPerformanceDashboard({
           </div>
         </div>
 
-        {/* Sesi Tersedia vs Terjual & Conversion Rate (Dummy Data) */}
-        <div className="mb-card">
-          <div className="mb-card-top">
-            <div>
-              <div className="mb-card-title">Sesi Tersedia vs Terjual & Conversion Rate</div>
-              <div className="mb-inline-legend">
-                <span className="mb-legend-item">
-                  <span className="mb-legend-dot" style={{ background: CLAY_THEME_COLORS.teal }} />
-                  Sesi Tersedia
-                </span>
-                <span className="mb-legend-item">
-                  <span className="mb-legend-dot" style={{ background: CLAY_THEME_COLORS.blue }} />
-                  Sesi Terjual
-                </span>
-                <span className="mb-legend-item">
-                  <span className="mb-legend-dot" style={{ background: CLAY_THEME_COLORS.coral }} />
-                  Conversion Rate (%)
-                </span>
+        {/* Sesi Tersedia vs Terjual & Conversion Rate (Disembunyikan sementara tanpa menghapus kode) */}
+        {SHOW_CAPACITY_AND_RETENTION && (
+          <div className="mb-card">
+            <div className="mb-card-top">
+              <div>
+                <div className="mb-card-title">Sesi Tersedia vs Terjual & Conversion Rate</div>
+                <div className="mb-inline-legend">
+                  <span className="mb-legend-item">
+                    <span className="mb-legend-dot" style={{ background: CLAY_THEME_COLORS.teal }} />
+                    Sesi Tersedia
+                  </span>
+                  <span className="mb-legend-item">
+                    <span className="mb-legend-dot" style={{ background: CLAY_THEME_COLORS.blue }} />
+                    Sesi Terjual
+                  </span>
+                  <span className="mb-legend-item">
+                    <span className="mb-legend-dot" style={{ background: CLAY_THEME_COLORS.coral }} />
+                    Conversion Rate (%)
+                  </span>
+                </div>
               </div>
+              <span className="mb-dots">...</span>
             </div>
-            <span className="mb-dots">...</span>
-          </div>
 
-          <div style={{ width: '100%', height: 270 }}>
-            <ResponsiveContainer>
-              <ComposedChart data={capacityMonthly} margin={{ top: 12, right: 12, left: 0, bottom: 4 }}>
-                <CartesianGrid vertical={false} stroke="#F1F5F9" />
-                <XAxis
-                  dataKey="monthLabel"
-                  axisLine={{ stroke: '#E2E8F0' }}
-                  tickLine={false}
-                  tick={{ fontSize: 11, fill: '#74838F' }}
-                />
-                <YAxis
-                  yAxisId="left"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fontSize: 11, fill: '#74838F' }}
-                />
-                <YAxis
-                  yAxisId="right"
-                  orientation="right"
-                  axisLine={false}
-                  tickLine={false}
-                  tickFormatter={(v) => `${v}%`}
-                  tick={{ fontSize: 11, fill: '#74838F' }}
-                />
-                <Tooltip
-                  formatter={(v, name) =>
-                    name.includes('Conversion') ? [`${v}%`, name] : [`${v} Sesi`, name]
-                  }
-                  contentStyle={{ borderRadius: '6px', border: '1px solid #E2E8F0', fontSize: '12px' }}
-                />
-                <Bar
-                  yAxisId="left"
-                  dataKey="sesi_tersedia"
-                  name="Sesi Tersedia"
-                  stackId="sesiStack"
-                  fill={CLAY_THEME_COLORS.teal}
-                  barSize={24}
-                />
-                <Bar
-                  yAxisId="left"
-                  dataKey="sesi_terjual"
-                  name="Sesi Terjual"
-                  stackId="sesiStack"
-                  fill={CLAY_THEME_COLORS.blue}
-                  barSize={24}
-                />
-                <Line
-                  yAxisId="right"
-                  type="monotone"
-                  dataKey="conversionRate"
-                  name="Conversion Rate"
-                  stroke={CLAY_THEME_COLORS.coral}
-                  strokeWidth={2.2}
-                  dot={{ r: 3, fill: CLAY_THEME_COLORS.coral }}
-                />
-              </ComposedChart>
-            </ResponsiveContainer>
-          </div>
+            <div style={{ width: '100%', height: 270 }}>
+              <ResponsiveContainer>
+                <ComposedChart data={capacityMonthly} margin={{ top: 12, right: 12, left: 0, bottom: 4 }}>
+                  <CartesianGrid vertical={false} stroke="#F1F5F9" />
+                  <XAxis
+                    dataKey="monthLabel"
+                    axisLine={{ stroke: '#E2E8F0' }}
+                    tickLine={false}
+                    tick={{ fontSize: 11, fill: '#74838F' }}
+                  />
+                  <YAxis
+                    yAxisId="left"
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fontSize: 11, fill: '#74838F' }}
+                  />
+                  <YAxis
+                    yAxisId="right"
+                    orientation="right"
+                    axisLine={false}
+                    tickLine={false}
+                    tickFormatter={(v) => `${v}%`}
+                    tick={{ fontSize: 11, fill: '#74838F' }}
+                  />
+                  <Tooltip
+                    formatter={(v, name) =>
+                      name.includes('Conversion') ? [`${v}%`, name] : [`${v} Sesi`, name]
+                    }
+                    contentStyle={{ borderRadius: '6px', border: '1px solid #E2E8F0', fontSize: '12px' }}
+                  />
+                  <Bar
+                    yAxisId="left"
+                    dataKey="sesi_tersedia"
+                    name="Sesi Tersedia"
+                    stackId="sesiStack"
+                    fill={CLAY_THEME_COLORS.teal}
+                    barSize={24}
+                  />
+                  <Bar
+                    yAxisId="left"
+                    dataKey="sesi_terjual"
+                    name="Sesi Terjual"
+                    stackId="sesiStack"
+                    fill={CLAY_THEME_COLORS.blue}
+                    barSize={24}
+                  />
+                  <Line
+                    yAxisId="right"
+                    type="monotone"
+                    dataKey="conversionRate"
+                    name="Conversion Rate"
+                    stroke={CLAY_THEME_COLORS.coral}
+                    strokeWidth={2.2}
+                    dot={{ r: 3, fill: CLAY_THEME_COLORS.coral }}
+                  />
+                </ComposedChart>
+              </ResponsiveContainer>
+            </div>
 
-          <div className="mb-table-footer" style={{ justifyContent: 'space-between' }}>
-            <span>*Menggunakan data simulasi sementara hingga data kapasitas sesi tersedia</span>
-            <span>{capacityMonthly.length} months</span>
+            <div className="mb-table-footer" style={{ justifyContent: 'space-between' }}>
+              <span>*Menggunakan data simulasi sementara hingga data kapasitas sesi tersedia</span>
+              <span>{capacityMonthly.length} months</span>
+            </div>
           </div>
-        </div>
-      </div>
-
-      {/* 2 Side-by-side Tables: Client Retention Table (Unchanged) & Sales Performance Table */}
-      <div className="grid-charts-2">
-        {/* Client Cohort Table (Unchanged per user instruction) */}
-        <div className="mb-card">
-          <div className="mb-card-top">
-            <span className="mb-card-title">Retensi & Pertumbuhan Klien</span>
-            <span className="mb-dots">...</span>
-          </div>
-
-          <div className="mb-table-wrap">
-            <table className="mb-table">
-              <thead>
-                <tr>
-                  <th>bulan_tahun</th>
-                  <th className="num">Klien</th>
-                  <th className="num">Klien Baru</th>
-                  <th className="num">Total Klien</th>
-                  <th className="num">Klien Lanjutan</th>
-                  <th className="num">% Klien Lanjutan</th>
-                </tr>
-              </thead>
-              <tbody>
-                {clientRetentionTable.map((row) => (
-                  <tr key={row.yearMonth}>
-                    <td className="link-col">{row.yearMonth}</td>
-                    <td className="num">{row.klien}</td>
-                    <td className="num">{row.klienBaru}</td>
-                    <td className="num">{formatNumber(row.totalKlien)}</td>
-                    <td className="num">{row.klienLanjutan}</td>
-                    <td className="num">{row.pctKlienLanjutan.toString().replace('.', ',')}%</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <div className="mb-table-footer">{clientRetentionTable.length} months</div>
-        </div>
+        )}
 
         {/* By Sales MTD Rev vs Target & YTD Rev vs Annual Target */}
         <div className="mb-card">
@@ -655,6 +945,46 @@ export default function BusinessPerformanceDashboard({
           <div className="mb-table-footer">{salesPerformanceCards.length} sales reps</div>
         </div>
       </div>
+
+      {/* Client Cohort Table (Disembunyikan sementara tanpa menghapus kode) */}
+      {SHOW_CAPACITY_AND_RETENTION && (
+        <div className="grid-charts-2">
+          <div className="mb-card">
+            <div className="mb-card-top">
+              <span className="mb-card-title">Retensi & Pertumbuhan Klien</span>
+              <span className="mb-dots">...</span>
+            </div>
+
+            <div className="mb-table-wrap">
+              <table className="mb-table">
+                <thead>
+                  <tr>
+                    <th>bulan_tahun</th>
+                    <th className="num">Klien</th>
+                    <th className="num">Klien Baru</th>
+                    <th className="num">Total Klien</th>
+                    <th className="num">Klien Lanjutan</th>
+                    <th className="num">% Klien Lanjutan</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {clientRetentionTable.map((row) => (
+                    <tr key={row.yearMonth}>
+                      <td className="link-col">{row.yearMonth}</td>
+                      <td className="num">{row.klien}</td>
+                      <td className="num">{row.klienBaru}</td>
+                      <td className="num">{formatNumber(row.totalKlien)}</td>
+                      <td className="num">{row.klienLanjutan}</td>
+                      <td className="num">{row.pctKlienLanjutan.toString().replace('.', ',')}%</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="mb-table-footer">{clientRetentionTable.length} months</div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

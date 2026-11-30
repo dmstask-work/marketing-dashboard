@@ -22,6 +22,9 @@ import {
   DEFAULT_TARGET_CONFIG,
   DEFAULT_MONTHLY_TARGETS_ALL,
   DEFAULT_MONTHLY_TARGETS_TA,
+  DEFAULT_MONTHLY_TARGETS_PE,
+  DEFAULT_MONTHLY_TARGETS_GDC,
+  DEFAULT_MONTHLY_TARGETS_KK,
 } from './utils/analyticsEngine';
 import MarketingDashboard from './pages/MarketingDashboard';
 import BusinessPerformanceDashboard from './pages/BusinessPerformanceDashboard';
@@ -46,12 +49,30 @@ function normalizeTargetConfig(raw) {
       ? raw.monthlyTargetsTA.map((v) => Number(v) || baseTA)
       : Array(12).fill(baseTA);
 
+  const monthlyTargetsPE =
+    Array.isArray(raw.monthlyTargetsPE) && raw.monthlyTargetsPE.length === 12
+      ? raw.monthlyTargetsPE.map((v) => Number(v) || 0)
+      : [...DEFAULT_MONTHLY_TARGETS_PE];
+
+  const monthlyTargetsGDC =
+    Array.isArray(raw.monthlyTargetsGDC) && raw.monthlyTargetsGDC.length === 12
+      ? raw.monthlyTargetsGDC.map((v) => Number(v) || 0)
+      : [...DEFAULT_MONTHLY_TARGETS_GDC];
+
+  const monthlyTargetsKK =
+    Array.isArray(raw.monthlyTargetsKK) && raw.monthlyTargetsKK.length === 12
+      ? raw.monthlyTargetsKK.map((v) => Number(v) || 0)
+      : [...DEFAULT_MONTHLY_TARGETS_KK];
+
   return {
     targetBulananAll: baseAll,
     targetPersentaseLeads: leadsPct,
     targetTA: baseTA,
     monthlyTargetsAll,
     monthlyTargetsTA,
+    monthlyTargetsPE,
+    monthlyTargetsGDC,
+    monthlyTargetsKK,
   };
 }
 
@@ -488,8 +509,28 @@ function FilterAndTargetModal({
       Array.isArray(targetConfig.monthlyTargetsTA) && targetConfig.monthlyTargetsTA.length === 12
         ? [...targetConfig.monthlyTargetsTA]
         : Array(12).fill(Number(targetConfig.targetTA) || 180000000),
+    monthlyTargetsPE:
+      Array.isArray(targetConfig.monthlyTargetsPE) && targetConfig.monthlyTargetsPE.length === 12
+        ? [...targetConfig.monthlyTargetsPE]
+        : [...DEFAULT_MONTHLY_TARGETS_PE],
+    monthlyTargetsGDC:
+      Array.isArray(targetConfig.monthlyTargetsGDC) && targetConfig.monthlyTargetsGDC.length === 12
+        ? [...targetConfig.monthlyTargetsGDC]
+        : [...DEFAULT_MONTHLY_TARGETS_GDC],
+    monthlyTargetsKK:
+      Array.isArray(targetConfig.monthlyTargetsKK) && targetConfig.monthlyTargetsKK.length === 12
+        ? [...targetConfig.monthlyTargetsKK]
+        : [...DEFAULT_MONTHLY_TARGETS_KK],
   }));
-  const [monthlyTargetSegment, setMonthlyTargetSegment] = useState('BMI'); // 'BMI' | 'TA'
+  const [monthlyTargetSegment, setMonthlyTargetSegment] = useState('BMI'); // 'BMI' | 'TA' | 'PE' | 'GDC' | 'KK'
+
+  const SEGMENT_TARGET_KEY_MAP = {
+    BMI: 'monthlyTargetsAll',
+    TA: 'monthlyTargetsTA',
+    PE: 'monthlyTargetsPE',
+    GDC: 'monthlyTargetsGDC',
+    KK: 'monthlyTargetsKK',
+  };
 
   const handleResetDefault = () => {
     const def = getDefaultMtdRange();
@@ -507,6 +548,9 @@ function FilterAndTargetModal({
       ...DEFAULT_TARGET_CONFIG,
       monthlyTargetsAll: [...DEFAULT_MONTHLY_TARGETS_ALL],
       monthlyTargetsTA: [...DEFAULT_MONTHLY_TARGETS_TA],
+      monthlyTargetsPE: [...DEFAULT_MONTHLY_TARGETS_PE],
+      monthlyTargetsGDC: [...DEFAULT_MONTHLY_TARGETS_GDC],
+      monthlyTargetsKK: [...DEFAULT_MONTHLY_TARGETS_KK],
     });
     setHasCustomDateFilter(false);
   };
@@ -524,6 +568,15 @@ function FilterAndTargetModal({
     const normalizedMonthlyTA = Array.isArray(draftTarget.monthlyTargetsTA)
       ? draftTarget.monthlyTargetsTA.map((v) => Number(v) || baseTA)
       : Array(12).fill(baseTA);
+    const normalizedMonthlyPE = Array.isArray(draftTarget.monthlyTargetsPE)
+      ? draftTarget.monthlyTargetsPE.map((v) => Number(v) || 0)
+      : [...DEFAULT_MONTHLY_TARGETS_PE];
+    const normalizedMonthlyGDC = Array.isArray(draftTarget.monthlyTargetsGDC)
+      ? draftTarget.monthlyTargetsGDC.map((v) => Number(v) || 0)
+      : [...DEFAULT_MONTHLY_TARGETS_GDC];
+    const normalizedMonthlyKK = Array.isArray(draftTarget.monthlyTargetsKK)
+      ? draftTarget.monthlyTargetsKK.map((v) => Number(v) || 0)
+      : [...DEFAULT_MONTHLY_TARGETS_KK];
 
     const nextTargetConfig = {
       targetBulananAll: baseAll,
@@ -531,6 +584,9 @@ function FilterAndTargetModal({
       targetTA: baseTA,
       monthlyTargetsAll: normalizedMonthlyAll,
       monthlyTargetsTA: normalizedMonthlyTA,
+      monthlyTargetsPE: normalizedMonthlyPE,
+      monthlyTargetsGDC: normalizedMonthlyGDC,
+      monthlyTargetsKK: normalizedMonthlyKK,
     };
 
     setMarketingFilters(draftMkt);
@@ -541,7 +597,7 @@ function FilterAndTargetModal({
   };
 
   const handleMonthTargetChange = (segment, monthIdx, rawValue) => {
-    const key = segment === 'BMI' ? 'monthlyTargetsAll' : 'monthlyTargetsTA';
+    const key = SEGMENT_TARGET_KEY_MAP[segment] || 'monthlyTargetsAll';
     setDraftTarget((prev) => {
       const nextArr = [...(prev[key] || [])];
       nextArr[monthIdx] = rawValue;
@@ -553,25 +609,23 @@ function FilterAndTargetModal({
   };
 
   const handleApplyBaseToAll12Months = (segment) => {
+    const key = SEGMENT_TARGET_KEY_MAP[segment] || 'monthlyTargetsAll';
+    let val = 0;
     if (segment === 'BMI') {
-      const val = Number(draftTarget.targetBulananAll) || 320000000;
-      setDraftTarget((prev) => ({
-        ...prev,
-        monthlyTargetsAll: Array(12).fill(val),
-      }));
+      val = Number(draftTarget.targetBulananAll) || 320000000;
+    } else if (segment === 'TA') {
+      val = Number(draftTarget.targetTA) || 180000000;
     } else {
-      const val = Number(draftTarget.targetTA) || 180000000;
-      setDraftTarget((prev) => ({
-        ...prev,
-        monthlyTargetsTA: Array(12).fill(val),
-      }));
+      val = Number((draftTarget[key] || [])[0]) || 0;
     }
+    setDraftTarget((prev) => ({
+      ...prev,
+      [key]: Array(12).fill(val),
+    }));
   };
 
-  const activeMonthlyList =
-    monthlyTargetSegment === 'BMI'
-      ? draftTarget.monthlyTargetsAll || DEFAULT_MONTHLY_TARGETS_ALL
-      : draftTarget.monthlyTargetsTA || DEFAULT_MONTHLY_TARGETS_TA;
+  const activeTargetKey = SEGMENT_TARGET_KEY_MAP[monthlyTargetSegment] || 'monthlyTargetsAll';
+  const activeMonthlyList = draftTarget[activeTargetKey] || DEFAULT_MONTHLY_TARGETS_ALL;
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
@@ -823,28 +877,24 @@ function FilterAndTargetModal({
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <div className="mini-toggle-group">
-                <button
-                  type="button"
-                  className={`mini-toggle-btn ${monthlyTargetSegment === 'BMI' ? 'active' : ''}`}
-                  onClick={() => setMonthlyTargetSegment('BMI')}
-                >
-                  Target BMI (12 Bln)
-                </button>
-                <button
-                  type="button"
-                  className={`mini-toggle-btn ${monthlyTargetSegment === 'TA' ? 'active' : ''}`}
-                  onClick={() => setMonthlyTargetSegment('TA')}
-                >
-                  Target TA (12 Bln)
-                </button>
-              </div>
+              <select
+                className="mb-form-select"
+                style={{ height: 28, fontSize: '0.74rem', padding: '0 8px', width: 'auto', minWidth: 130 }}
+                value={monthlyTargetSegment}
+                onChange={(e) => setMonthlyTargetSegment(e.target.value)}
+              >
+                <option value="BMI">Target BMI</option>
+                <option value="TA">Target TA</option>
+                <option value="PE">Target PE</option>
+                <option value="GDC">Target GDC</option>
+                <option value="KK">Target KK</option>
+              </select>
               <button
                 type="button"
                 className="mb-filter-reset"
-                style={{ height: 26, padding: '0 8px', fontSize: '0.68rem' }}
+                style={{ height: 28, padding: '0 8px', fontSize: '0.68rem' }}
                 onClick={() => handleApplyBaseToAll12Months(monthlyTargetSegment)}
-                title="Samakan seluruh 12 bulan dengan nilai Target Bulanan di atas"
+                title="Samakan seluruh 12 bulan dengan nilai target acuan"
               >
                 Samakan 12 Bulan
               </button>
@@ -861,7 +911,7 @@ function FilterAndTargetModal({
             {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((m, idx) => (
               <div key={m} className="mb-form-field">
                 <label style={{ fontSize: '0.7rem' }}>
-                  {m}. {getMonthShortName(m)} ({monthlyTargetSegment})
+                  {getMonthFullName(m)}
                 </label>
                 <input
                   type="number"

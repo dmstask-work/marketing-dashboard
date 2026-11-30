@@ -46,6 +46,9 @@ export const HARMONIOUS_SERIES_PALETTE = [
 
 export const DEFAULT_MONTHLY_TARGETS_ALL = Array(12).fill(320000000);
 export const DEFAULT_MONTHLY_TARGETS_TA = Array(12).fill(180000000);
+export const DEFAULT_MONTHLY_TARGETS_PE = Array(12).fill(80000000);
+export const DEFAULT_MONTHLY_TARGETS_GDC = Array(12).fill(50000000);
+export const DEFAULT_MONTHLY_TARGETS_KK = Array(12).fill(25000000);
 
 export const DEFAULT_TARGET_CONFIG = {
   targetBulananAll: 320000000,
@@ -53,6 +56,9 @@ export const DEFAULT_TARGET_CONFIG = {
   targetTA: 180000000,
   monthlyTargetsAll: [...DEFAULT_MONTHLY_TARGETS_ALL],
   monthlyTargetsTA: [...DEFAULT_MONTHLY_TARGETS_TA],
+  monthlyTargetsPE: [...DEFAULT_MONTHLY_TARGETS_PE],
+  monthlyTargetsGDC: [...DEFAULT_MONTHLY_TARGETS_GDC],
+  monthlyTargetsKK: [...DEFAULT_MONTHLY_TARGETS_KK],
 };
 
 export function formatIDR(amount, compact = false) {
@@ -508,51 +514,100 @@ function computeRealBusinessPerformanceAnalytics(dataset, selectedMonth = 9, tar
       ? targetConfig.monthlyTargetsTA.map((v) => Number(v) || 0)
       : Array(12).fill(customTargetTA);
 
+  const monthlyTargetsPE =
+    Array.isArray(targetConfig.monthlyTargetsPE) && targetConfig.monthlyTargetsPE.length === 12
+      ? targetConfig.monthlyTargetsPE.map((v) => Number(v) || 0)
+      : [...DEFAULT_MONTHLY_TARGETS_PE];
+
+  const monthlyTargetsGDC =
+    Array.isArray(targetConfig.monthlyTargetsGDC) && targetConfig.monthlyTargetsGDC.length === 12
+      ? targetConfig.monthlyTargetsGDC.map((v) => Number(v) || 0)
+      : [...DEFAULT_MONTHLY_TARGETS_GDC];
+
+  const monthlyTargetsKK =
+    Array.isArray(targetConfig.monthlyTargetsKK) && targetConfig.monthlyTargetsKK.length === 12
+      ? targetConfig.monthlyTargetsKK.map((v) => Number(v) || 0)
+      : [...DEFAULT_MONTHLY_TARGETS_KK];
+
   const selectedIdx = Math.max(0, Math.min(11, Number(selectedMonth) - 1));
   const selectedMonthTargetAll = monthlyTargetsAll[selectedIdx] || customTargetAll;
   const selectedMonthTargetTA = monthlyTargetsTA[selectedIdx] || customTargetTA;
+  const selectedMonthTargetPE = monthlyTargetsPE[selectedIdx] || 0;
+  const selectedMonthTargetGDC = monthlyTargetsGDC[selectedIdx] || 0;
+  const selectedMonthTargetKK = monthlyTargetsKK[selectedIdx] || 0;
 
   const isRowTA = (r) =>
     r.detailProduk === 'TA' || (r.detailProduk === 'MP' && r.kategoriSegment === 'TA');
+  const isRowPE = (r) => String(r.detailProduk || '').trim().toUpperCase() === 'PE';
+  const isRowGDC = (r) =>
+    String(r.detailProduk || '').trim().toUpperCase() === 'PROJECT BUSINESS CONSULTANT (GDC)';
+  const isRowKK = (r) => String(r.detailProduk || '').trim().toUpperCase() === 'KEMUNING KEMBAR';
 
-  // Compute monthly BMI/SOP (ALL rows in finance) and TA for 2026
+  // Compute monthly BMI (ALL rows in finance), TA, PE, GDC, and KK for 2026
   const monthlySopTaSeries = [];
   for (let m = 1; m <= selectedMonth; m++) {
     const mRows = financeRows.filter((r) => r.year === 2026 && r.month === m);
     const revSOP = mRows.reduce((s, r) => s + r.nominal, 0);
     const revTA = mRows.filter(isRowTA).reduce((s, r) => s + r.nominal, 0);
+    const revPE = mRows.filter(isRowPE).reduce((s, r) => s + r.nominal, 0);
+    const revGDC = mRows.filter(isRowGDC).reduce((s, r) => s + r.nominal, 0);
+    const revKK = mRows.filter(isRowKK).reduce((s, r) => s + r.nominal, 0);
 
     monthlySopTaSeries.push({
       month: m,
       monthLabel: getMonthShortName(m),
       revSOP,
       revTA,
+      revPE,
+      revGDC,
+      revKK,
       targetSOP: monthlyTargetsAll[m - 1] || customTargetAll,
       targetTA: monthlyTargetsTA[m - 1] || customTargetTA,
+      targetPE: monthlyTargetsPE[m - 1] || 0,
+      targetGDC: monthlyTargetsGDC[m - 1] || 0,
+      targetKK: monthlyTargetsKK[m - 1] || 0,
     });
   }
 
   const currentMonthSeries = monthlySopTaSeries.find((m) => m.month === Number(selectedMonth)) || {
     revSOP: 0,
     revTA: 0,
+    revPE: 0,
+    revGDC: 0,
+    revKK: 0,
   };
 
   const sopPeriodSum = monthlySopTaSeries.reduce((s, m) => s + m.revSOP, 0);
   const taPeriodSum = monthlySopTaSeries.reduce((s, m) => s + m.revTA, 0);
+  const pePeriodSum = monthlySopTaSeries.reduce((s, m) => s + m.revPE, 0);
+  const gdcPeriodSum = monthlySopTaSeries.reduce((s, m) => s + m.revGDC, 0);
+  const kkPeriodSum = monthlySopTaSeries.reduce((s, m) => s + m.revKK, 0);
 
-  // Full 2026 YTD across all Detail Produk for BMI/SOP (Rp 2.993.572.587) and TA only for TA (Rp 1.568.299.250)
+  // Full 2026 YTD across all Detail Produk for BMI and per-segment filters for TA, PE, GDC, KK
   const all2026Rows = financeRows.filter((r) => r.year === 2026);
   const sopYtdActual = all2026Rows.reduce((s, r) => s + r.nominal, 0);
   const taYtdActual = all2026Rows.filter(isRowTA).reduce((s, r) => s + r.nominal, 0);
+  const peYtdActual = all2026Rows.filter(isRowPE).reduce((s, r) => s + r.nominal, 0);
+  const gdcYtdActual = all2026Rows.filter(isRowGDC).reduce((s, r) => s + r.nominal, 0);
+  const kkYtdActual = all2026Rows.filter(isRowKK).reduce((s, r) => s + r.nominal, 0);
 
   const avgSOP =
     monthlySopTaSeries.length > 0 ? Math.round(sopPeriodSum / monthlySopTaSeries.length) : 0;
   const avgTA =
     monthlySopTaSeries.length > 0 ? Math.round(taPeriodSum / monthlySopTaSeries.length) : 0;
+  const avgPE =
+    monthlySopTaSeries.length > 0 ? Math.round(pePeriodSum / monthlySopTaSeries.length) : 0;
+  const avgGDC =
+    monthlySopTaSeries.length > 0 ? Math.round(gdcPeriodSum / monthlySopTaSeries.length) : 0;
+  const avgKK =
+    monthlySopTaSeries.length > 0 ? Math.round(kkPeriodSum / monthlySopTaSeries.length) : 0;
 
   monthlySopTaSeries.forEach((m) => {
     m.avgSOP = avgSOP;
     m.avgTA = avgTA;
+    m.avgPE = avgPE;
+    m.avgGDC = avgGDC;
+    m.avgKK = avgKK;
   });
 
   // YTD 2025 comparison (from closing sheet 2025 or calibrated baseline)
@@ -586,6 +641,9 @@ function computeRealBusinessPerformanceAnalytics(dataset, selectedMonth = 9, tar
 
   const sopYtdTarget = monthlyTargetsAll.reduce((sum, val) => sum + val, 0);
   const taYtdTarget = monthlyTargetsTA.reduce((sum, val) => sum + val, 0);
+  const peYtdTarget = monthlyTargetsPE.reduce((sum, val) => sum + val, 0);
+  const gdcYtdTarget = monthlyTargetsGDC.reduce((sum, val) => sum + val, 0);
+  const kkYtdTarget = monthlyTargetsKK.reduce((sum, val) => sum + val, 0);
 
   const sopMetrics = {
     mtdActual: currentMonthSeries.revSOP,
@@ -605,6 +663,36 @@ function computeRealBusinessPerformanceAnalytics(dataset, selectedMonth = 9, tar
     ytdTarget: taYtdTarget,
     ytdPct: taYtdTarget > 0 ? (taYtdActual / taYtdTarget) * 100 : 0,
     avgMonthly: avgTA,
+  };
+
+  const peMetrics = {
+    mtdActual: currentMonthSeries.revPE,
+    mtdTarget: selectedMonthTargetPE,
+    mtdPct: selectedMonthTargetPE > 0 ? (currentMonthSeries.revPE / selectedMonthTargetPE) * 100 : 0,
+    ytdActual: peYtdActual,
+    ytdTarget: peYtdTarget,
+    ytdPct: peYtdTarget > 0 ? (peYtdActual / peYtdTarget) * 100 : 0,
+    avgMonthly: avgPE,
+  };
+
+  const gdcMetrics = {
+    mtdActual: currentMonthSeries.revGDC,
+    mtdTarget: selectedMonthTargetGDC,
+    mtdPct: selectedMonthTargetGDC > 0 ? (currentMonthSeries.revGDC / selectedMonthTargetGDC) * 100 : 0,
+    ytdActual: gdcYtdActual,
+    ytdTarget: gdcYtdTarget,
+    ytdPct: gdcYtdTarget > 0 ? (gdcYtdActual / gdcYtdTarget) * 100 : 0,
+    avgMonthly: avgGDC,
+  };
+
+  const kkMetrics = {
+    mtdActual: currentMonthSeries.revKK,
+    mtdTarget: selectedMonthTargetKK,
+    mtdPct: selectedMonthTargetKK > 0 ? (currentMonthSeries.revKK / selectedMonthTargetKK) * 100 : 0,
+    ytdActual: kkYtdActual,
+    ytdTarget: kkYtdTarget,
+    ytdPct: kkYtdTarget > 0 ? (kkYtdActual / kkYtdTarget) * 100 : 0,
+    avgMonthly: avgKK,
   };
 
   // Stacked Bar by Sales YTD (from finance sheet Nama Sales, using Ms prefix and excluding Dhea & Keke)
@@ -707,6 +795,9 @@ function computeRealBusinessPerformanceAnalytics(dataset, selectedMonth = 9, tar
     },
     sopMetrics,
     taMetrics,
+    peMetrics,
+    gdcMetrics,
+    kkMetrics,
     monthlySopTaSeries,
     activeMonths,
     salesHorizontalStacked,
@@ -1104,9 +1195,27 @@ function computeDummyBusinessPerformanceAnalytics(dataset, selectedMonth = 9, ta
       ? targetConfig.monthlyTargetsTA.map((v) => Number(v) || 0)
       : Array(12).fill(customTargetTA);
 
+  const monthlyTargetsPE =
+    Array.isArray(targetConfig.monthlyTargetsPE) && targetConfig.monthlyTargetsPE.length === 12
+      ? targetConfig.monthlyTargetsPE.map((v) => Number(v) || 0)
+      : [...DEFAULT_MONTHLY_TARGETS_PE];
+
+  const monthlyTargetsGDC =
+    Array.isArray(targetConfig.monthlyTargetsGDC) && targetConfig.monthlyTargetsGDC.length === 12
+      ? targetConfig.monthlyTargetsGDC.map((v) => Number(v) || 0)
+      : [...DEFAULT_MONTHLY_TARGETS_GDC];
+
+  const monthlyTargetsKK =
+    Array.isArray(targetConfig.monthlyTargetsKK) && targetConfig.monthlyTargetsKK.length === 12
+      ? targetConfig.monthlyTargetsKK.map((v) => Number(v) || 0)
+      : [...DEFAULT_MONTHLY_TARGETS_KK];
+
   const selectedIdx = Math.max(0, Math.min(11, Number(selectedMonth) - 1));
   const selectedMonthTargetAll = monthlyTargetsAll[selectedIdx] || customTargetAll;
   const selectedMonthTargetTA = monthlyTargetsTA[selectedIdx] || customTargetTA;
+  const selectedMonthTargetPE = monthlyTargetsPE[selectedIdx] || 0;
+  const selectedMonthTargetGDC = monthlyTargetsGDC[selectedIdx] || 0;
+  const selectedMonthTargetKK = monthlyTargetsKK[selectedIdx] || 0;
 
   const multiYearAnnual = MULTI_YEAR_ANNUAL;
   const ytd2025 = targets.ytd2025JanSep;
@@ -1120,6 +1229,9 @@ function computeDummyBusinessPerformanceAnalytics(dataset, selectedMonth = 9, ta
 
   const sopMtdActual = selectedMonth === 9 ? targets.sopMtdActual : selectedMonthRow.revSOP;
   const taMtdActual = selectedMonth === 9 ? targets.taMtdActual : selectedMonthRow.revTA;
+  const peMtdActual = Math.round(sopMtdActual * 0.24);
+  const gdcMtdActual = Math.round(sopMtdActual * 0.16);
+  const kkMtdActual = Math.round(sopMtdActual * 0.08);
 
   const filteredMonthlySeries = MONTHLY_SOP_TA_SERIES.filter((m) => m.month <= selectedMonth);
   const avgSOP =
@@ -1134,9 +1246,19 @@ function computeDummyBusinessPerformanceAnalytics(dataset, selectedMonth = 9, ta
           filteredMonthlySeries.reduce((s, m) => s + m.revTA, 0) / filteredMonthlySeries.length
         )
       : 0;
+  const avgPE = Math.round(avgSOP * 0.24);
+  const avgGDC = Math.round(avgSOP * 0.16);
+  const avgKK = Math.round(avgSOP * 0.08);
 
   const sopYtdTarget = monthlyTargetsAll.reduce((sum, val) => sum + val, 0);
   const taYtdTarget = monthlyTargetsTA.reduce((sum, val) => sum + val, 0);
+  const peYtdTarget = monthlyTargetsPE.reduce((sum, val) => sum + val, 0);
+  const gdcYtdTarget = monthlyTargetsGDC.reduce((sum, val) => sum + val, 0);
+  const kkYtdTarget = monthlyTargetsKK.reduce((sum, val) => sum + val, 0);
+
+  const peYtdActual = Math.round(targets.sopYtdActual * 0.24);
+  const gdcYtdActual = Math.round(targets.sopYtdActual * 0.16);
+  const kkYtdActual = Math.round(targets.sopYtdActual * 0.08);
 
   const sopMetrics = {
     mtdActual: sopMtdActual,
@@ -1158,12 +1280,51 @@ function computeDummyBusinessPerformanceAnalytics(dataset, selectedMonth = 9, ta
     avgMonthly: avgTA,
   };
 
+  const peMetrics = {
+    mtdActual: peMtdActual,
+    mtdTarget: selectedMonthTargetPE,
+    mtdPct: selectedMonthTargetPE > 0 ? (peMtdActual / selectedMonthTargetPE) * 100 : 0,
+    ytdActual: peYtdActual,
+    ytdTarget: peYtdTarget,
+    ytdPct: peYtdTarget > 0 ? (peYtdActual / peYtdTarget) * 100 : 0,
+    avgMonthly: avgPE,
+  };
+
+  const gdcMetrics = {
+    mtdActual: gdcMtdActual,
+    mtdTarget: selectedMonthTargetGDC,
+    mtdPct: selectedMonthTargetGDC > 0 ? (gdcMtdActual / selectedMonthTargetGDC) * 100 : 0,
+    ytdActual: gdcYtdActual,
+    ytdTarget: gdcYtdTarget,
+    ytdPct: gdcYtdTarget > 0 ? (gdcYtdActual / gdcYtdTarget) * 100 : 0,
+    avgMonthly: avgGDC,
+  };
+
+  const kkMetrics = {
+    mtdActual: kkMtdActual,
+    mtdTarget: selectedMonthTargetKK,
+    mtdPct: selectedMonthTargetKK > 0 ? (kkMtdActual / selectedMonthTargetKK) * 100 : 0,
+    ytdActual: kkYtdActual,
+    ytdTarget: kkYtdTarget,
+    ytdPct: kkYtdTarget > 0 ? (kkYtdActual / kkYtdTarget) * 100 : 0,
+    avgMonthly: avgKK,
+  };
+
   const monthlySopTaSeries = filteredMonthlySeries.map((item) => ({
     ...item,
+    revPE: Math.round(item.revSOP * 0.24),
+    revGDC: Math.round(item.revSOP * 0.16),
+    revKK: Math.round(item.revSOP * 0.08),
     targetSOP: monthlyTargetsAll[item.month - 1] || customTargetAll,
     targetTA: monthlyTargetsTA[item.month - 1] || customTargetTA,
+    targetPE: monthlyTargetsPE[item.month - 1] || 0,
+    targetGDC: monthlyTargetsGDC[item.month - 1] || 0,
+    targetKK: monthlyTargetsKK[item.month - 1] || 0,
     avgSOP,
     avgTA,
+    avgPE,
+    avgGDC,
+    avgKK,
   }));
 
   const activeMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt'].slice(
@@ -1225,6 +1386,9 @@ function computeDummyBusinessPerformanceAnalytics(dataset, selectedMonth = 9, ta
     },
     sopMetrics,
     taMetrics,
+    peMetrics,
+    gdcMetrics,
+    kkMetrics,
     monthlySopTaSeries,
     activeMonths,
     salesHorizontalStacked,
