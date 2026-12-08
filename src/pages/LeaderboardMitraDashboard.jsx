@@ -107,20 +107,20 @@ export default function LeaderboardMitraDashboard({
           <div className="mb-kpi-center">
             <div className="mb-kpi-number">{summaryKpis.totalAllSessions}</div>
             <div className="mb-kpi-sub">
-              <span>Total Sesi Terjual</span>
+              <span>Total sesi terlaksana</span>
             </div>
           </div>
         </div>
 
         <div className="mb-card">
           <div className="mb-card-top">
-            <span className="mb-card-title">CLIENT ({getMonthShortName(selectedMonth)} 2026)</span>
+            <span className="mb-card-title">KLIEN ({getMonthShortName(selectedMonth)} 2026)</span>
             <span className="mb-dots">...</span>
           </div>
           <div className="mb-kpi-center">
             <div className="mb-kpi-number">{summaryKpis.totalAllClients}</div>
             <div className="mb-kpi-sub">
-              <span>Total Klien Ditangani</span>
+              <span>Total klien</span>
             </div>
           </div>
         </div>
@@ -132,7 +132,7 @@ export default function LeaderboardMitraDashboard({
         <div className="mb-card">
           <div className="mb-card-top">
             <div>
-              <div className="mb-card-title">Top 5 Psychologists with the Most Clients - {monthFull}</div>
+              <div className="mb-card-title">Top 5 psikolog dengan klien terbanyak di bulan - {monthFull}</div>
               <div className="mb-inline-legend">
                 <span className="mb-legend-item">
                   <span className="mb-legend-dot" style={{ background: CLAY_THEME_COLORS.blue }} />
@@ -183,11 +183,11 @@ export default function LeaderboardMitraDashboard({
         <div className="mb-card">
           <div className="mb-card-top">
             <div>
-              <div className="mb-card-title">Top 5 Psychologists with the Most Sesi - {monthFull}</div>
+              <div className="mb-card-title">Top 5 psikolog dengan sesi terbanyak di bulan - {monthFull}</div>
               <div className="mb-inline-legend">
                 <span className="mb-legend-item">
                   <span className="mb-legend-dot" style={{ background: CLAY_THEME_COLORS.coral }} />
-                  Total Sesi Terjual ({monthFull})
+                  Total sesi terlaksana ({monthFull})
                 </span>
               </div>
             </div>
@@ -237,27 +237,18 @@ export default function LeaderboardMitraDashboard({
       </div>
 
       <div className="mb-card">
-        <div className="mb-card-top">
-          <span className="mb-card-title">
-            Monthly Rank Table Mitra Ahli - {monthFull} 2026
-          </span>
-          <span className="mb-dots">...</span>
-        </div>
-
         <div className="mb-table-wrap">
           <table className="mb-table">
             <thead>
               <tr>
-                <th style={{ width: 50 }}>Rank</th>
                 <th>Mitra Ahli</th>
-                <th className="num">Client</th>
+                <th className="num">Klien</th>
                 <th className="num">Total Sesi</th>
               </tr>
             </thead>
             <tbody>
               {rankedTable.map((row) => (
                 <tr key={row.mitraName}>
-                  <td style={{ color: '#74838F', fontWeight: 600 }}>{row.rank}.</td>
                   <td className="link-col">{row.mitraName}</td>
                   <td className="num">{row.totalClient}</td>
                   <td className="num" style={{ fontWeight: 700 }}>
