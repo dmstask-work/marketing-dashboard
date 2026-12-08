@@ -261,6 +261,7 @@ function transformRealSheetsToDataset(sheets, lastUpdated, savedTargetConfig = n
       id: `CLS-${i}`,
       invoice: String(r[1] || '').trim(),
       kategori: String(r[2] || 'SOP').trim(),
+      clientEmail: String(r[3] || '').trim(),
       clientName: String(r[4] || '').trim(),
       psikologFull: rawPsikolog,
       psikologName: shortPsikolog,

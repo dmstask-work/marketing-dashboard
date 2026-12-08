@@ -828,10 +828,7 @@ function computeRealLeaderboardAnalytics(dataset, filters) {
   const monthRows = dataset.closingRows.filter((r) => {
     if (String(r.kategori || '').trim().toUpperCase() !== 'SOP') return false;
     if (r.sesiYear !== 2026) return false;
-    // Handle single-session ADHD row rescheduled to 02 November 2026
-    const effectiveSesiMonth =
-      r.invoice === 'INV-KSL-1791432904' && r.sesiMonth === 10 ? 11 : r.sesiMonth;
-    return effectiveSesiMonth === targetMonth;
+    return r.sesiMonth === targetMonth;
   });
 
   const psiMap = new Map();
@@ -852,8 +849,9 @@ function computeRealLeaderboardAnalytics(dataset, filters) {
       });
     }
     const entry = psiMap.get(name);
-    if (r.clientName) {
-      entry.clientsSet.add(r.clientName.toLowerCase());
+    const clientEmail = String(r.clientEmail || '').trim().toLowerCase();
+    if (clientEmail) {
+      entry.clientsSet.add(clientEmail);
     }
     if (r.sessionMode === 'ON') {
       entry.sesiOnline += r.jumlahSesi;
@@ -872,7 +870,7 @@ function computeRealLeaderboardAnalytics(dataset, filters) {
       sesiOffline: p.sesiOffline,
       totalSesi: p.totalSesi,
     }))
-    .sort((a, b) => b.totalClient - a.totalClient || b.totalSesi - a.totalSesi)
+    .sort((a, b) => b.totalSesi - a.totalSesi || b.totalClient - a.totalClient)
     .map((item, idx) => ({
       rank: idx + 1,
       ...item,
@@ -881,8 +879,10 @@ function computeRealLeaderboardAnalytics(dataset, filters) {
   const totalAllSessions = rankedTable.reduce((s, r) => s + r.totalSesi, 0);
   const totalAllClients = rankedTable.reduce((s, r) => s + r.totalClient, 0);
 
-  const top5ByClient = rankedTable.slice(0, 5);
-  const top5BySesi = [...rankedTable].sort((a, b) => b.totalSesi - a.totalSesi).slice(0, 5);
+  const top5ByClient = [...rankedTable]
+    .sort((a, b) => b.totalClient - a.totalClient || b.totalSesi - a.totalSesi)
+    .slice(0, 5);
+  const top5BySesi = rankedTable.slice(0, 5);
 
   return {
     summaryKpis: {
